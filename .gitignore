@@ -1,0 +1,16 @@
+# .NET build output
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.trx
+
+# Editor files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Pictures made by tools/Snapshot
+snap/

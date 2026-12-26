@@ -1,0 +1,49 @@
+FLOE FLING  (version 1.0, for Windows 10 and 11, 64-bit)
+========================================================
+
+A puffin belly-slides down the snow chute from its cliff-top burrow.
+The polar bear waits on the ice with a driftwood oar. Time the swing,
+send the puffin flying over the floes, and see how far it goes.
+
+STARTING THE GAME
+-----------------
+1. Unzip this folder anywhere (for example your Desktop).
+2. Double-click FloeFling.exe. Nothing needs installing.
+3. The first time, Windows may say "Windows protected your PC" because
+   the game is not signed by a known publisher. Click "More info", then
+   "Run anyway".
+Your best throws and sound settings are saved in
+%LOCALAPPDATA%\FloeFling\records.txt
+
+HOW TO PLAY
+-----------
+One button does it all: Space, Enter, Up, Z, X or left click.
+1. Press to send the puffin sliding down the chute.
+2. Press again to swing the oar. Hit the puffin right in front of the
+   bear for a PERFECT swing. Swing early and it flies high; swing late
+   and it flies low and flat.
+3. In the air, press to flap. You get 3 flaps, and every sand eel you
+   catch in the air gives one more. Flap while falling to stay up.
+
+Landing on ice bounces the puffin, then it skids along.
+Fast, low landings skip across open water; steep or slow ones end in a
+splash. Sleeping seals are super bouncy. Snow drifts stop you dead.
+The score is how far the puffin gets from the bear, in metres.
+
+MEDALS
+------
+  Bronze 100 m    Silver 200 m    Gold 300 m    Aurora 400 m
+The title screen keeps your five longest throws.
+
+OTHER KEYS
+----------
+  P ..................... pause
+  R ..................... start a new throw
+  H or F1 ............... how to play
+  S / M ................. sound effects / music on or off
+  F11 or Alt+Enter ...... full screen on or off
+  Esc ................... back to the title (or leave full screen);
+                          on the title screen, Esc quits
+
+Floe Fling is an original game. All art, characters, music and sound
+were made for it.
