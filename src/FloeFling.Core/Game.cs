@@ -1014,7 +1014,7 @@ public sealed class Game
 
     private static readonly string[] HelpLines =
     {
-        "ONE BUTTON DOES IT ALL: SPACE, ENTER OR LEFT CLICK.",
+        "ONE BUTTON DOES IT ALL: SPACE, UP, Z, X OR LEFT CLICK.",
         "",
         "1. PRESS TO SEND THE PUFFIN SLIDING DOWN THE SNOW CHUTE.",
         "2. PRESS AGAIN TO SWING THE BEAR'S OAR. HIT THE PUFFIN",

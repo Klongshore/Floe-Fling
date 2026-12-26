@@ -17,7 +17,7 @@ Your best throws and sound settings are saved in
 
 HOW TO PLAY
 -----------
-One button does it all: Space, Enter, Up, Z, X or left click.
+One button does it all: Space, Up, Z, X or left click.
 1. Press to send the puffin sliding down the chute.
 2. Press again to swing the oar. Hit the puffin right in front of the
    bear for a PERFECT swing. Swing early and it flies high; swing late
@@ -37,6 +37,7 @@ The title screen keeps your five longest throws.
 
 OTHER KEYS
 ----------
+  Enter ................. start, carry on after a pause, or throw again
   P ..................... pause
   R ..................... start a new throw
   H or F1 ............... how to play

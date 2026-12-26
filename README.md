@@ -36,6 +36,7 @@ puffin dead.
 
 | Key | What it does |
 | --- | --- |
+| Enter | Start, carry on after a pause, or throw again |
 | P | Pause |
 | R | Start a new throw |
 | H or F1 | How to play |
@@ -100,9 +101,3 @@ timing does too. Most of the numbers to tune are at the top of
   exe being run on a real Windows PC, so the window, full screen, keys and sound
   output still need a try.
 - The tests cover the game core, not the Windows program in `src/FloeFling`.
-
-## Known issue
-
-The in-game help and `docs/player-guide.txt` say Enter works as the main button.
-Enter starts the game, resumes it and begins the next throw, but it doesn't send
-the puffin, swing or flap. Use one of the keys above for those.
