@@ -22,12 +22,31 @@ public sealed class Throw
     public const double ChuteTopX = -26, ChuteBottomX = -14;
     public const double ChuteDrop = PerchY;
 
+    // Soft powder at the foot of the chute eases the puffin down towards PowderSpeed, so there's
+    // time to see it coming and it always passes the bear at much the same speed.
+    public const double PowderStartX = -13, PowderEndX = -5;
+    public const double PowderSpeed = 7.8;
+    public const double PowderDrag = 2.6;
+
     // The bear's oar meets the puffin here. Reach is how far either side still connects.
     public const double SweetX = 1.2;
-    public const double Reach = 2.2;
+    public const double Reach = 3.2;
     public const double ContactDelay = 0.09;
 
-    public const double MaxHitSpeed = 41;
+    // An early swing leaves the blade down on the ice this long, so the puffin can still run into it.
+    public const double BladeLinger = 0.3;
+
+    // How cleanly the oar connects: 1 at the sweet spot, 0 at the end of its reach.
+    public const double PerfectQuality = 0.9, GreatQuality = 0.65, GoodQuality = 0.4;
+
+    // The gold strip on the ice: press while the puffin's middle is over it for a good hit.
+    // It sits before the sweet spot by the distance the puffin covers during the swing (0.09 s)
+    // plus about 0.05 s of screen and keyboard lag.
+    public const double CueX = 0.1;
+    public const double CueHalfWidth = (1 - GoodQuality) * Reach;
+
+    public const double MaxHitSpeed = 42.3;
+    public const double PowerCurve = 2.0;
     public const double Drag = 0.0018;
     public const double IceFriction = 2.6;
     public const double ShelfFriction = 6.5;
@@ -57,6 +76,21 @@ public sealed class Throw
     public double Vx { get; private set; }
     public double Vy { get; private set; }
     public double Spin { get; private set; }
+
+    /// <summary>True when the swing was over before the puffin got there.</summary>
+    public bool MissedEarly { get; private set; }
+
+    /// <summary>True once the puffin is off the chute and the bear is ready to swing.</summary>
+    public bool CanSwing => Phase == Phase.Sliding && X >= ChuteBottomX && SwingTime < 0 && Grade == HitGrade.None;
+
+    /// <summary>True while the puffin is over the gold strip and the bear hasn't swung yet.</summary>
+    public bool OverCue => CanSwing && Math.Abs(X - CueX) <= CueHalfWidth;
+
+    /// <summary>SwingTime when the oar met the puffin or the swing ran out, or -1 before that.</summary>
+    public double ContactTime { get; private set; } = -1;
+
+    /// <summary>True while an early swing holds the blade down, waiting for the puffin.</summary>
+    public bool BladeWaiting => Phase == Phase.Sliding && Grade == HitGrade.None && SwingTime >= ContactDelay;
     public double SpinRate { get; private set; }
     public double Time { get; private set; }
 
@@ -97,10 +131,13 @@ public sealed class Throw
         return true;
     }
 
-    /// <summary>The bear swings. One swing per throw.</summary>
+    /// <summary>
+    /// The bear swings. One swing per throw. Presses while the puffin is still on the chute are
+    /// ignored, so an eager press doesn't use the swing up.
+    /// </summary>
     public bool Swing()
     {
-        if (Phase != Phase.Sliding || SwingTime >= 0 || Grade == HitGrade.Miss) return false;
+        if (!CanSwing) return false;
         SwingTime = 0;
         _events.Add(ThrowEvent.Swing);
         return true;
@@ -178,8 +215,10 @@ public sealed class Throw
         }
         else
         {
-            double friction = (X < SweetX + Reach ? _chuteFriction : 0.5) * Gravity;
-            if (X > SweetX + Reach) friction = ShelfFriction;
+            double friction = X < PowderStartX ? _chuteFriction * Gravity
+                : X < PowderEndX ? PowderDrag * Math.Max(0, Vx - PowderSpeed)
+                : X <= SweetX + Reach ? 0
+                : ShelfFriction;
             Vx = Math.Max(0, Vx - friction * Dt);
             Vy = 0;
             Y = 0;
@@ -187,8 +226,7 @@ public sealed class Throw
         }
         Spin = X < ChuteBottomX && X >= ChuteTopX ? -slope : 0;
 
-        if (SwingTime >= ContactDelay && SwingTime - Dt < ContactDelay)
-            TryContact();
+        if (BladeWaiting) TryContact();
 
         if (Phase == Phase.Sliding && Grade == HitGrade.None && SwingTime < 0 && X > SweetX + Reach)
         {
@@ -206,20 +244,23 @@ public sealed class Throw
     private void TryContact()
     {
         double d = X - SweetX;
-        if (Math.Abs(d) > Reach || X < ChuteBottomX)
+        if (d < -Reach && SwingTime < ContactDelay + BladeLinger) return;
+        ContactTime = SwingTime;
+        if (Math.Abs(d) > Reach)
         {
             Grade = HitGrade.Miss;
+            MissedEarly = d < 0;
             _events.Add(ThrowEvent.Miss);
             return;
         }
         double q = 1 - Math.Abs(d) / Reach;
-        Grade = q > 0.85 ? HitGrade.Perfect : q > 0.65 ? HitGrade.Great : q > 0.4 ? HitGrade.Good : HitGrade.Thin;
+        Grade = q > PerfectQuality ? HitGrade.Perfect : q > GreatQuality ? HitGrade.Great : q > GoodQuality ? HitGrade.Good : HitGrade.Thin;
 
         // Early contact (the puffin hasn't reached the sweet spot) scoops it up high;
         // late contact drives it low and flat.
         double lead = Math.Clamp(-d / Reach, -1, 1);
         double angle = 38 + (lead > 0 ? lead * 32 : lead * 32);
-        double power = MaxHitSpeed * (0.32 + 0.68 * Math.Pow(q, 1.25)) + 0.25 * Vx;
+        double power = MaxHitSpeed * (0.32 + 0.68 * Math.Pow(q, PowerCurve)) + 0.25 * Vx;
 
         LaunchAngle = angle;
         LaunchSpeed = power;

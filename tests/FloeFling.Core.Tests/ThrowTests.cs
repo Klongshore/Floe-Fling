@@ -39,8 +39,8 @@ public class ThrowTests
     [TestMethod]
     public void EarlyAndLateSwings_Contact_EarlyGoesHigherAndLateGoesFlatter()
     {
-        var early = TestCourses.SwingAt(TestCourses.OpenWater(), -0.06);
-        var late = TestCourses.SwingAt(TestCourses.OpenWater(), 0.06);
+        var early = TestCourses.SwingAt(TestCourses.OpenWater(), -0.15);
+        var late = TestCourses.SwingAt(TestCourses.OpenWater(), 0.15);
 
         Assert.IsTrue(early.WasHit && late.WasHit);
         Assert.IsTrue(early.LaunchAngle > 45, $"early {early.LaunchAngle}");
@@ -50,9 +50,10 @@ public class ThrowTests
     [TestMethod]
     public void SwingWayTooEarly_Contact_CountsAsAMiss()
     {
-        var t = TestCourses.SwingAt(TestCourses.OpenWater(), -0.4);
+        var t = TestCourses.SwingAt(TestCourses.OpenWater(), -1.0);
 
         Assert.AreEqual(HitGrade.Miss, t.Grade);
+        Assert.IsTrue(t.MissedEarly);
         Assert.IsFalse(t.WasHit);
     }
 

@@ -40,6 +40,7 @@ public sealed class Game
     private double _sealBounceTime = 99;
     private Prop? _lastSeal;
     private double _previousBest;
+    private double _meetX = Throw.SweetX;
 
     public Game(IRecordStore store, ISoundOut sound, Func<double>? chuteFriction = null, Course? course = null)
     {
@@ -222,6 +223,7 @@ public sealed class Game
     public void StepOnce()
     {
         Throw.Step();
+        SprayPowder();
         foreach (var ev in Throw.TakeEvents()) OnEvent(ev);
         if (Throw.IsOver && !_recorded) Record();
     }
@@ -326,6 +328,12 @@ public sealed class Game
                 Color = color,
             });
         }
+    }
+
+    private void SprayPowder()
+    {
+        if (Throw.Phase != Phase.Sliding || Throw.X is < Throw.PowderStartX or > Throw.PowderEndX) return;
+        if (_fx.NextDouble() < 0.35) Burst(Throw.X + 2.5, 0.3, 1, White, 5, 0.45);
     }
 
     private void UpdateEffects(double dt)
@@ -611,6 +619,33 @@ public sealed class Game
             c.FillRect(x, y, 1, 2, snowTop);
             c.Set(x, y + 2, groove);
         }
+
+        // the soft powder that slows the puffin
+        for (int x = Sx(Throw.PowderStartX); x <= Sx(Throw.PowderEndX); x++)
+        {
+            double wx = (x - Sx(Throw.PowderStartX)) / PxPerMetre;
+            int h = 2 + (int)Math.Round(1.2 * Math.Abs(Math.Sin(wx * 1.9)));
+            c.FillRect(x, gy - 1 - h, 1, h, (x & 3) == 0 ? snowFace : White);
+        }
+        DrawCue(c);
+    }
+
+    /// <summary>The gold strip that shows where the puffin should be when you press. It lights up at the right moment.</summary>
+    private void DrawCue(Canvas c)
+    {
+        int gy = GroundY;
+        int x0 = Sx(Throw.CueX - Throw.CueHalfWidth), x1 = Sx(Throw.CueX + Throw.CueHalfWidth);
+        bool lit = Screen == Screen.Play && Throw.OverCue;
+        int edge = Canvas.Hex(0x9A6A12), strip = lit ? Canvas.Hex(0xFFF3A8) : Canvas.Hex(0xE8B437);
+        if (lit)
+        {
+            c.BlendRect(x0 - 10, gy - 30, x1 - x0 + 21, 30, Gold, 0.18);
+            c.BlendRect(x0 - 3, gy - 34, x1 - x0 + 7, 34, Gold, 0.22);
+        }
+        c.FillRect(x0, gy - 2, x1 - x0 + 1, 5, strip);
+        c.FillRect(x0, gy + 3, x1 - x0 + 1, 1, edge);
+        if (Screen == Screen.Play && Throw.Phase is Phase.Perched or Phase.Sliding)
+            PixelFont.DrawCentered(c, Sx(Throw.CueX), gy + 7, "SWING", lit ? Gold : Canvas.Hex(0x2A5C82), 1, lit ? Ink : null);
     }
 
     private void DrawMarkers(Canvas c)
@@ -685,13 +720,15 @@ public sealed class Game
         double ready = 140 + 4 * Math.Sin(_clock * 3);
         double s = Throw.SwingTime;
         if (s < 0) return ready;
-        const double contact = -45, follow = -100;
+        const double follow = -100;
+        double contact = ContactAngle();
         if (s < Throw.ContactDelay)
         {
             double p = s / Throw.ContactDelay;
             return 140 + (contact - 140) * p * p;
         }
-        double after = s - Throw.ContactDelay;
+        if (Throw.ContactTime < 0) return contact; // swung early: the blade waits on the ice
+        double after = s - Throw.ContactTime;
         if (after < 0.1) return contact + (follow - contact) * (after / 0.1);
         if (after < 0.9) return follow;
         if (after < 1.4)
@@ -701,6 +738,16 @@ public sealed class Game
             return follow + (ready - 360 - follow) * p + 0;
         }
         return ready;
+    }
+
+    /// <summary>The angle that puts the blade on the puffin, wherever in the oar's reach it is.</summary>
+    private double ContactAngle()
+    {
+        if (Throw.ContactTime < 0 || !Throw.WasHit)
+            _meetX = Math.Clamp(Throw.X, Throw.SweetX - Throw.Reach, Throw.SweetX + Throw.Reach);
+        double dx = (_meetX - BearFeetX) * PxPerMetre + 24 - Sprites.BearShoulderX * 2;
+        double dy = Sprites.Bear.Length * 2 - Sprites.BearShoulderY * 2 - 8;
+        return -Math.Atan2(dy, dx) * 180 / Math.PI;
     }
 
     private void DrawBear(Canvas c, bool idle)
@@ -863,7 +910,8 @@ public sealed class Game
         string hint = t.Phase switch
         {
             Phase.Perched => "SPACE OR CLICK: SEND THE PUFFIN DOWN",
-            Phase.Sliding when t.SwingTime < 0 && t.Grade != HitGrade.Miss => "PRESS AGAIN TO SWING THE OAR!",
+            Phase.Sliding when t.OverCue => "SWING NOW!",
+            Phase.Sliding when t.SwingTime < 0 && t.X < Throw.CueX => "PRESS WHEN THE PUFFIN IS ON THE GOLD STRIP",
             Phase.Flying when t.FlapsLeft > 0 => "PRESS TO FLAP",
             _ => "",
         };
@@ -958,7 +1006,7 @@ public sealed class Game
         PixelFont.DrawCentered(c, ScreenWidth / 2, y + 89, line2, Canvas.Hex(0x9DB7CF));
 
         string tip = t.Grade == HitGrade.Miss
-            ? "TIP: SWING JUST BEFORE THE PUFFIN REACHES THE BEAR"
+            ? (t.MissedEarly ? "TIP: TOO EARLY, WAIT FOR THE GOLD STRIP" : "TIP: TOO LATE, SWING ON THE GOLD STRIP")
             : t.Grade is HitGrade.Thin or HitGrade.Good
                 ? (t.LaunchAngle > 40 ? "TIP: THAT WAS EARLY, SWING A HAIR LATER" : "TIP: THAT WAS LATE, SWING A HAIR SOONER")
                 : t.FlapsLeft > 0 ? "TIP: FLAP WHEN FALLING TO STAY UP LONGER" : "TIP: SEALS ARE BOUNCY, SNOW DRIFTS ARE NOT";
@@ -1017,8 +1065,8 @@ public sealed class Game
         "ONE BUTTON DOES IT ALL: SPACE, UP, Z, X OR LEFT CLICK.",
         "",
         "1. PRESS TO SEND THE PUFFIN SLIDING DOWN THE SNOW CHUTE.",
-        "2. PRESS AGAIN TO SWING THE BEAR'S OAR. HIT THE PUFFIN",
-        "   RIGHT IN FRONT OF THE BEAR FOR A PERFECT SWING.",
+        "2. PRESS AGAIN TO SWING THE BEAR'S OAR WHEN THE PUFFIN IS",
+        "   ON THE GOLD STRIP. THE MIDDLE IS A PERFECT SWING.",
         "   EARLY SENDS IT HIGH, LATE SENDS IT LOW AND FLAT.",
         "3. IN THE AIR, PRESS TO FLAP. YOU GET 3 FLAPS, AND EACH",
         "   SAND EEL YOU CATCH GIVES ONE MORE.",

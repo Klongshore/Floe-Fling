@@ -1,4 +1,4 @@
-FLOE FLING  (version 1.0, for Windows 10 and 11, 64-bit)
+FLOE FLING  (version 1.1, for Windows 10 and 11, 64-bit)
 ========================================================
 
 A puffin belly-slides down the snow chute from its cliff-top burrow.
@@ -19,9 +19,11 @@ HOW TO PLAY
 -----------
 One button does it all: Space, Up, Z, X or left click.
 1. Press to send the puffin sliding down the chute.
-2. Press again to swing the oar. Hit the puffin right in front of the
-   bear for a PERFECT swing. Swing early and it flies high; swing late
-   and it flies low and flat.
+2. Press again to swing the oar while the puffin is on the gold strip in
+   front of the bear. The strip lights up when it's time, and its middle
+   is a PERFECT swing. Swing early and it flies high; swing late and it
+   flies low and flat. Pressing while the puffin is still on the chute
+   does nothing, so an eager press doesn't waste your swing.
 3. In the air, press to flap. You get 3 flaps, and every sand eel you
    catch in the air gives one more. Flap while falling to stay up.
 

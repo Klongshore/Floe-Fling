@@ -27,7 +27,7 @@ void Frame(double secs) { for (int i = 0; i < (int)(secs / Throw.Dt); i++) { gam
 
 game.KeyDown(GameKey.Action); // send
 int shot = 3;
-bool swung = false;
+bool swung = false, cueSaved = false;
 double nextShot = 0.9;
 while (!game.Throw.IsOver && game.Throw.Time < 60)
 {
@@ -40,6 +40,7 @@ while (!game.Throw.IsOver && game.Throw.Time < 60)
         shot++;
         nextShot += game.Throw.Time < 2.6 ? 0.55 : 1.6;
     }
+    if (!cueSaved && game.Throw.OverCue) { game.Render(canvas); Save("cue"); cueSaved = true; }
     if (swung && game.Throw.SwingTime is > 0.04 and < 0.06) { game.Render(canvas); Save("swing"); }
 }
 for (int i = 0; i < 90; i++) game.Advance(1.0 / 60);

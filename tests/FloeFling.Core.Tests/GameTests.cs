@@ -61,6 +61,45 @@ public class GameTests
     }
 
     [TestMethod]
+    public void PuffinStillOnTheChute_ActionPressed_NoWhooshAndTheSwingIsStillThere()
+    {
+        var (game, _, sound) = Make();
+        game.KeyDown(GameKey.Action); // title -> play
+        game.KeyDown(GameKey.Action); // send the puffin
+        for (int i = 0; i < 60; i++) game.StepOnce();
+
+        game.KeyDown(GameKey.Action);
+        game.StepOnce();
+        sound.Verify(s => s.Play(SoundId.Whoosh), Times.Never);
+
+        while (!game.Throw.OverCue) game.StepOnce();
+        game.KeyDown(GameKey.Action);
+        game.StepOnce();
+        sound.Verify(s => s.Play(SoundId.Whoosh), Times.Once);
+    }
+
+    [TestMethod]
+    public void SlightlyEarlySwing_BladeWaitingForThePuffin_OarStaysDownUntilTheHit()
+    {
+        var (game, _, sound) = Make();
+        double swingAt = TestCourses.ArrivalTime(game.Course, 0.1) - Throw.ContactDelay - 0.5;
+        game.KeyDown(GameKey.Action);
+        game.KeyDown(GameKey.Action);
+        while (game.Throw.Time < swingAt) game.StepOnce();
+        game.KeyDown(GameKey.Action);
+        while (!game.Throw.BladeWaiting) game.StepOnce();
+
+        while (game.Throw.BladeWaiting)
+        {
+            Assert.IsTrue(game.OarAngle() is < -20 and > -75, $"angle {game.OarAngle()}");
+            game.StepOnce();
+        }
+
+        Assert.IsTrue(game.Throw.WasHit);
+        sound.Verify(s => s.Play(SoundId.Thwack), Times.Once);
+    }
+
+    [TestMethod]
     public void ThrowFinishes_Record_SavesTheDistanceOnce()
     {
         var (game, store, _) = Make();

@@ -17,9 +17,23 @@ from the program icon.
 One button does it all: **Space**, **Up**, **Z**, **X** or **left click**.
 
 1. Press to send the puffin down the chute.
-2. Press again to swing the oar. Right in front of the bear is a perfect swing.
-   Early sends the puffin high, late sends it low and flat.
+2. Press again to swing the oar while the puffin is on the gold strip in front
+   of the bear. The strip lights up when it's time, and its middle is a perfect
+   swing. Early sends the puffin high, late sends it low and flat.
 3. In the air, press to flap. You get 3 flaps, plus one for each sand eel you catch.
+
+![The gold strip lit up as the puffin reaches it](docs/swing.png)
+
+Soft powder at the foot of the chute slows the puffin before it reaches the
+bear. Presses while it is still on the chute are ignored, so an eager press
+doesn't use up your swing.
+
+| Swing | Time you have to press |
+| --- | --- |
+| Perfect | about 0.075 seconds |
+| Great or better | about 0.26 seconds |
+| Good or better | about 0.44 seconds |
+| Any hit at all | about 1 second, mostly on the early side |
 
 Ice bounces the puffin. Fast, low landings skip across open water, and steep or
 slow ones end in a splash. Sleeping seals are very bouncy. Snow drifts stop the
@@ -86,18 +100,18 @@ dotnet run --project tools/Snapshot -- snap 2
 | --- | --- |
 | `src/FloeFling` | The Windows program: window, drawing to screen, keys, mouse and sound output, using plain Win32 calls |
 | `src/FloeFling.Core` | The game itself: physics, course, records, drawing and sound. Has no Windows code |
-| `tests/FloeFling.Core.Tests` | 38 tests (MSTest and Moq) |
+| `tests/FloeFling.Core.Tests` | 54 tests (MSTest and Moq) |
 | `tools/Snapshot` | Plays one throw and saves pictures of it |
 | `docs` | Screenshots and the player guide that ships with the exe |
 
 The course is built from a fixed seed (`Course.DefaultSeed`), so it is the same
 every time. The chute's slipperiness changes a little on each throw, so the
-timing does too. Most of the numbers to tune are at the top of
-`src/FloeFling.Core/Throw.cs`.
+moment to swing does too, but you always get about the same time to do it. Most
+of the numbers to tune are at the top of `src/FloeFling.Core/Throw.cs`.
 
 ## Not checked yet
 
-- The game has been built and tested on Linux only. There is no record of the
-  exe being run on a real Windows PC, so the window, full screen, keys and sound
-  output still need a try.
+- The exe has been played on Linux under Wine 9, with simulated key presses and
+  mouse clicks. It has no record of being run on a real Windows PC, so how the
+  timing feels there, full screen and the sound still need a try.
 - The tests cover the game core, not the Windows program in `src/FloeFling`.
